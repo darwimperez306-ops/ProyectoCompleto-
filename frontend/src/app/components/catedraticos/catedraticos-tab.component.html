@@ -1,0 +1,156 @@
+<div class="grid-12 fade-in">
+
+  <!-- Hash Table Visual -->
+  <div class="col-8 card" style="display:flex;flex-direction:column;min-height:650px;">
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--gray-100);">
+      <div>
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1.25rem;height:1.25rem;"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          Directorio de Catedráticos (Tabla Hash)
+        </div>
+        <div class="section-sub">Inserción y búsqueda en tiempo promedio <b>O(1)</b> con rehashing automático</div>
+      </div>
+      <!-- Hash controls -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+        <div>
+          <div style="font-size:0.625rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;margin-bottom:0.25rem;">Función Hash</div>
+          <select class="form-select" style="width:auto;" [value]="hashConfig.hashMode" (change)="onHashModeChange($any($event.target).value)">
+            <option value="division">Por División</option>
+            <option value="djb2">Algoritmo DJB2</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:0.625rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;margin-bottom:0.25rem;">Colisiones</div>
+          <select class="form-select" style="width:auto;" [value]="hashConfig.resolutionMode" (change)="onResolutionChange($any($event.target).value)">
+            <option value="chaining">Encadenamiento (Listas)</option>
+            <option value="probing">Direccionamiento Abierto</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buckets -->
+    <div style="flex:1;background:rgba(248,250,252,0.5);border-radius:1rem;border:1px solid var(--slate-200);padding:1rem;overflow-y:auto;max-height:460px;">
+      <div class="hash-grid">
+        <div *ngFor="let bucket of catedraticosVisual"
+          class="hash-bucket"
+          [class.empty]="bucket.status==='empty'"
+          [class.deleted]="bucket.status==='deleted'"
+          [class.occupied]="bucket.status==='occupied'">
+          <div class="flex-between mb-2">
+            <span class="bucket-label">Bucket [{{ bucket.index }}]</span>
+            <span style="font-size:0.625rem;font-weight:700;text-transform:uppercase;">{{ bucket.status }}</span>
+          </div>
+
+          <!-- Chaining mode -->
+          <ng-container *ngIf="isChaining">
+            <div *ngIf="bucket.chain?.length > 0">
+              <div *ngFor="let c of bucket.chain" class="chain-item">
+                <b style="color:var(--brand-blue);">{{ c.codigo }}</b>
+                <div style="font-weight:600;font-size:0.6875rem;color:var(--blue-950);">{{ c.nombre }} {{ c.apellido }}</div>
+              </div>
+            </div>
+            <div *ngIf="!bucket.chain || bucket.chain.length===0" style="font-size:0.625rem;font-style:italic;color:var(--gray-400);margin-top:0.25rem;">Vacío</div>
+          </ng-container>
+
+          <!-- Probing mode -->
+          <ng-container *ngIf="!isChaining">
+            <div *ngIf="bucket.status==='occupied' && bucket.value" class="probe-item">
+              <b style="color:var(--brand-orange);">{{ bucket.value.codigo }}</b>
+              <div style="font-weight:600;font-size:0.6875rem;color:var(--blue-950);">{{ bucket.value.nombre }} {{ bucket.value.apellido }}</div>
+            </div>
+            <div *ngIf="bucket.status==='deleted'" style="font-size:0.625rem;font-style:italic;">Tombstone (Eliminado)</div>
+            <div *ngIf="bucket.status==='empty'" style="font-size:0.625rem;font-style:italic;color:var(--gray-400);">Celda Vacía</div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Stats + Search + List -->
+  <div class="col-4" style="display:flex;flex-direction:column;gap:1.5rem;">
+
+    <!-- Stats -->
+    <div class="card">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:1rem;">Métricas en Tiempo Real</div>
+      <div>
+        <div class="flex-between" style="font-size:0.75rem;font-weight:700;color:var(--blue-950);margin-bottom:0.25rem;">
+          <span>Factor de Carga</span>
+          <span>{{ (catedraticosStats?.loadFactor * 100).toFixed(1) }}%</span>
+        </div>
+        <div class="metric-bar-bg">
+          <div class="metric-bar" [style.width.%]="loadPercent" [style.background]="loadPercent>75?'var(--red-500)':'var(--brand-orange)'"></div>
+        </div>
+        <div style="font-size:0.625rem;color:var(--gray-400);margin-top:0.25rem;">Rehash automático al superar el 75.0%</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding-top:0.875rem;border-top:1px solid var(--gray-100);margin-top:0.875rem;">
+        <div>
+          <div style="font-size:0.625rem;color:var(--gray-400);text-transform:uppercase;font-weight:700;">Colisiones</div>
+          <div style="font-size:1.25rem;font-weight:900;color:var(--red-500);margin-top:0.125rem;">{{ catedraticosStats?.collisions }}</div>
+        </div>
+        <div>
+          <div style="font-size:0.625rem;color:var(--gray-400);text-transform:uppercase;font-weight:700;">Tamaño Tabla</div>
+          <div style="font-size:1.25rem;font-weight:900;color:var(--blue-950);margin-top:0.125rem;">{{ catedraticosStats?.size }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="card">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:1rem;">Buscar por Llave O(1)</div>
+      <div class="search-row mb-3">
+        <input class="form-input mono" type="text" [(ngModel)]="searchCode" placeholder="CAT-01"/>
+        <button class="btn btn-primary" (click)="doSearch()">Buscar</button>
+      </div>
+      <div *ngIf="searchResult" style="background:rgba(239,246,255,0.7);border:1px solid #bfdbfe;border-radius:1rem;padding:1rem;position:relative;animation:slideUp 0.2s ease;">
+        <button class="btn-close" style="position:absolute;top:0.5rem;right:0.5rem;" (click)="searchResult=null">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span class="badge badge-blue" style="font-size:0.625rem;margin-bottom:0.5rem;">Resultado Encontrado</span>
+        <div style="font-weight:900;font-size:0.875rem;color:var(--blue-950);">{{ searchResult.nombre }} {{ searchResult.apellido }}</div>
+        <div style="font-size:0.6875rem;color:var(--gray-600);font-family:monospace;margin-top:0.25rem;">{{ searchResult.correo }}</div>
+        <div style="font-size:0.6875rem;font-weight:600;color:var(--brand-orange);margin-top:0.5rem;">{{ searchResult.especialidad }}</div>
+      </div>
+    </div>
+
+    <!-- Catedraticos list -->
+    <div class="card">
+      <div class="flex-between mb-4">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.05em;">Catedráticos Registrados</div>
+        <button class="btn btn-blue" (click)="showAddForm=true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:0.75rem;height:0.75rem;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Alta
+        </button>
+      </div>
+      <div class="scrollable" style="max-height:220px;display:flex;flex-direction:column;gap:0.5rem;">
+        <div *ngFor="let cat of catedraticos" style="padding:0.625rem;background:var(--slate-50);border:1px solid rgba(226,232,240,0.4);border-radius:0.75rem;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--blue-950);">
+          <div>
+            <span class="badge badge-blue text-mono">{{ cat.codigo }}</span>
+            <span style="font-weight:800;margin-left:0.5rem;">{{ cat.nombre }} {{ cat.apellido }}</span>
+          </div>
+          <button class="btn-danger" (click)="deleteCatedratico.emit(cat.codigo)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nuevo Catedrático -->
+<div class="modal-overlay" *ngIf="showAddForm" (click)="showAddForm=false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Registrar Catedrático</div>
+      <button class="btn-close" (click)="showAddForm=false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Código</label><input class="form-input mono" type="text" [(ngModel)]="newProf.codigo" placeholder="CAT-04"/></div>
+      <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" type="text" [(ngModel)]="newProf.nombre" placeholder="Alan"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Apellido</label><input class="form-input" type="text" [(ngModel)]="newProf.apellido" placeholder="Turing"/></div>
+    <div class="form-group"><label class="form-label">Especialidad</label><input class="form-input" type="text" [(ngModel)]="newProf.especialidad" placeholder="Algoritmos"/></div>
+    <div class="form-group"><label class="form-label">Correo</label><input class="form-input" type="email" [(ngModel)]="newProf.correo" placeholder="alan@uniregional.edu"/></div>
+    <button class="btn btn-full btn-submit-blue" (click)="submitProf()">Registrar</button>
+  </div>
+</div>

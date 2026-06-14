@@ -1,0 +1,123 @@
+{
+  "students": [
+    {
+      "carnet": "2023-0101",
+      "nombre": "María Mercedes Mendoza",
+      "correo": "maria.mercedes@uniregional.edu",
+      "historial": [
+        {
+          "codigoCurso": "MA-102",
+          "nombreCurso": "Matemática Discreta",
+          "semestre": 1,
+          "nota": 78
+        },
+        {
+          "codigoCurso": "PRG-201",
+          "nombreCurso": "Programación Avanzada",
+          "semestre": 2,
+          "nota": 85
+        }
+      ]
+    },
+    {
+      "carnet": "2023-0102",
+      "nombre": "Carlos Eduardo Gómez",
+      "correo": "carlos.gomez@uniregional.edu",
+      "historial": [
+        {
+          "codigoCurso": "MA-102",
+          "nombreCurso": "Matemática Discreta",
+          "semestre": 1,
+          "nota": 90
+        }
+      ]
+    },
+    {
+      "carnet": "2023-0103",
+      "nombre": "Sofía Alejandra López",
+      "correo": "sofia.lopez@uniregional.edu",
+      "historial": []
+    }
+  ],
+  "courses": [
+    {
+      "codigo": "DB-301",
+      "nombre": "Bases de Datos",
+      "creditos": 4,
+      "catedraticoAsignado": "CAT-02",
+      "horario": "Vi 14:00-18:00",
+      "cupoMaximo": 45
+    },
+    {
+      "codigo": "ED-101",
+      "nombre": "Estructura de Datos",
+      "creditos": 4,
+      "catedraticoAsignado": "CAT-01",
+      "horario": "Lu-Mi 07:00-09:00",
+      "cupoMaximo": 35
+    },
+    {
+      "codigo": "MA-102",
+      "nombre": "Matemática Discreta",
+      "creditos": 3,
+      "catedraticoAsignado": "CAT-03",
+      "horario": "Ma-Ju 07:00-09:00",
+      "cupoMaximo": 40
+    },
+    {
+      "codigo": "PRG-201",
+      "nombre": "Programación Avanzada",
+      "creditos": 5,
+      "catedraticoAsignado": "CAT-01",
+      "horario": "Ma-Ju 09:00-11:00",
+      "cupoMaximo": 30
+    }
+  ],
+  "catedraticos": [
+    {
+      "codigo": "CAT-01",
+      "nombre": "Alan",
+      "apellido": "Turing",
+      "especialidad": "Sistemas & Compilación",
+      "correo": "alan@uniregional.edu",
+      "cursosAsignados": [
+        "ED-101",
+        "PRG-201"
+      ]
+    },
+    {
+      "codigo": "CAT-02",
+      "nombre": "Grace",
+      "apellido": "Hopper",
+      "especialidad": "Bases de Datos",
+      "correo": "grace@uniregional.edu",
+      "cursosAsignados": [
+        "DB-301"
+      ]
+    },
+    {
+      "codigo": "CAT-03",
+      "nombre": "Donald",
+      "apellido": "Knuth",
+      "especialidad": "Matematica Electoral",
+      "correo": "donald@uniregional.edu",
+      "cursosAsignados": [
+        "MA-102"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "MA-102",
+      "to": "ED-101"
+    },
+    {
+      "from": "PRG-201",
+      "to": "ED-101"
+    },
+    {
+      "from": "ED-101",
+      "to": "DB-301"
+    }
+  ]
+}
